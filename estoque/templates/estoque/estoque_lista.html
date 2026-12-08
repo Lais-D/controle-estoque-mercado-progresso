@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consulta de Estoque - Mercado Progresso</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f6f9;
+    color: #243447;
+}
+
+header {
+    background: #173b5e;
+    color: white;
+    padding: 22px 6%;
+}
+
+header h1 { margin: 0; font-size: 22px; }
+header p { margin: 5px 0 0; color: #dce8f2; }
+
+main {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+h2 { color: #173b5e; }
+
+.subtitulo { color: #5d6d7e; }
+
+.voltar {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #173b5e;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #00000012;
+    margin: 22px 0;
+}
+
+.resumo {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.indicador {
+    background: white;
+    padding: 20px;
+    border-radius: 9px;
+}
+
+.indicador strong { color: #5d6d7e; }
+.indicador h2 { font-size: 28px; margin-bottom: 0; }
+
+input {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px;
+    border: 1px solid #aab7c4;
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 9px;
+}
+
+button {
+    min-height: 46px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 7px;
+    background: #176b65;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:focus, input:focus, a:focus {
+    outline: 3px solid #e19b27;
+    outline-offset: 3px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    text-align: left;
+    padding: 14px 10px;
+    border-bottom: 1px solid #e1e6eb;
+}
+
+th {
+    background: #edf2f7;
+    color: #173b5e;
+}
+
+.status {
+    display: inline-block;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.normal {
+    background: #e3f4e8;
+    color: #185b32;
+}
+
+.baixo {
+    background: #fff1d6;
+    color: #805000;
+}
+
+.mensagem {
+    padding: 14px;
+    background: #e3f4e8;
+    color: #185b32;
+    border-radius: 7px;
+    margin-bottom: 16px;
+}
+
+.acoes {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.acoes a {
+    text-decoration: none;
+    background: #176b65;
+    color: white;
+    padding: 14px 18px;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #5d6d7e;
+}
+
+@media(max-width: 700px) {
+    .resumo { grid-template-columns: 1fr; }
+    .card { overflow-x: auto; }
+    table { min-width: 650px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>📦 Mercado Progresso</h1>
+    <p>Sistema de Controle de Estoque</p>
+</header>
+
+<main>
+
+    <a href="{% url 'inicio' %}" class="voltar">← Voltar ao menu</a>
+
+    <h2>Consulta de estoque</h2>
+    <p class="subtitulo">
+        Consulte produtos, quantidades e necessidades de reposição.
+    </p>
+
+    {% if messages %}
+        {% for message in messages %}
+        <div class="mensagem" role="status">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <section class="resumo">
+
+        <div class="indicador">
+            <strong>Produtos cadastrados</strong>
+            <h2>{{ produtos.count }}</h2>
+        </div>
+
+        <div class="indicador">
+            <strong>Produtos com estoque baixo</strong>
+            <h2>{{ estoque_baixo }}</h2>
+        </div>
+
+        <div class="indicador">
+            <strong>Resultado da consulta</strong>
+            <h2>{{ produtos.count }}</h2>
+        </div>
+
+    </section>
+
+    <section class="card">
+
+        <form method="get">
+            <label for="q">Pesquisar produto</label>
+            <input
+                type="search"
+                id="q"
+                name="q"
+                value="{{ pesquisa }}"
+                placeholder="Digite o nome do produto..."
+            >
+            <button type="submit">Pesquisar</button>
+        </form>
+
+    </section>
+
+    <section class="card">
+
+        <h2>Lista de produtos</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Produto</th>
+                    <th>Quantidade</th>
+                    <th>Validade</th>
+                    <th>Estoque mínimo</th>
+                    <th>Situação</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for produto in produtos %}
+                <tr>
+                    <td>{{ produto.nome }}</td>
+                    <td>{{ produto.quantidade }} unidades</td>
+                    <td>
+                        {% if produto.validade %}
+                            {{ produto.validade|date:"d/m/Y" }}
+                        {% else %}
+                            Não informada
+                        {% endif %}
+                    </td>
+                    <td>{{ produto.estoque_minimo }}</td>
+                    <td>
+                        {% if produto.quantidade <= produto.estoque_minimo %}
+                            <span class="status baixo">
+                                ⚠ Estoque baixo
+                            </span>
+                        {% else %}
+                            <span class="status normal">
+                                ✓ Em estoque
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">
+                        Nenhum produto encontrado.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </section>
+
+    <div class="acoes">
+        <a href="{% url 'produto_novo' %}">Cadastrar produto</a>
+        <a href="{% url 'inicio' %}">Voltar ao menu</a>
+    </div>
+
+</main>
+
+<footer>
+    Mercado Progresso — Sistema de Controle de Estoque
+</footer>
+
+</body>
+</html>

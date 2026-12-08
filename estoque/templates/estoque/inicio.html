@@ -1,0 +1,383 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mercado Progresso - Controle de Estoque</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f6f9;
+    color: #243447;
+}
+
+header {
+    background: #173b5e;
+    color: white;
+    padding: 22px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 22px;
+}
+
+header p {
+    margin: 5px 0 0;
+    color: #dce8f2;
+}
+
+.usuario {
+    text-align: right;
+}
+
+.sair-form {
+    margin-top: 10px;
+}
+
+.sair-form button {
+    width: auto;
+    min-width: 90px;
+    min-height: 40px;
+    padding: 10px 18px;
+    background: transparent;
+    border: 1px solid white;
+}
+
+main {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+h2 {
+    color: #173b5e;
+}
+
+.subtitulo {
+    color: #5d6d7e;
+    line-height: 1.5;
+}
+
+.menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.menu a {
+    background: white;
+    color: #173b5e;
+    padding: 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    border: 1px solid #e1e6eb;
+}
+
+.menu a:hover {
+    background: #e8f0f5;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 25px;
+}
+
+.card {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #00000012;
+}
+
+.card h3 {
+    color: #173b5e;
+}
+
+.card p {
+    color: #5d6d7e;
+    line-height: 1.5;
+}
+
+.botao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px;
+    background: #176b65;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+}
+
+.botao:hover {
+    background: #10564f;
+}
+
+a:focus, button:focus {
+    outline: 3px solid #e19b27;
+    outline-offset: 3px;
+}
+
+.resumo {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.numero {
+    background: white;
+    padding: 20px;
+    border-radius: 9px;
+    box-shadow: 0 2px 8px #00000012;
+}
+
+.numero strong {
+    color: #5d6d7e;
+}
+
+.numero h2 {
+    font-size: 28px;
+    margin-bottom: 0;
+}
+
+.alerta {
+    margin-top: 22px;
+    padding: 17px;
+    background: #fff1d6;
+    border-left: 5px solid #b77908;
+    border-radius: 7px;
+    color: #664500;
+}
+
+.mensagem {
+    background: #e3f4e8;
+    color: #185b32;
+    padding: 13px;
+    border-radius: 7px;
+    margin-bottom: 18px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #5d6d7e;
+}
+
+@media(max-width: 700px) {
+    .cards, .resumo {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        padding: 20px;
+        flex-wrap: wrap;
+    }
+
+    .usuario {
+        text-align: left;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <div>
+        <h1>📦 Mercado Progresso</h1>
+        <p>Sistema de Controle de Estoque</p>
+    </div>
+
+    <div class="usuario">
+        <span>
+            Funcionário: {{ request.user.username }}
+        </span>
+
+        <form method="post"
+              action="{% url 'logout' %}"
+              class="sair-form">
+
+            {% csrf_token %}
+
+            <button type="submit">
+                Sair
+            </button>
+
+        </form>
+    </div>
+
+</header>
+
+<main>
+
+    <h2>Bem-vindo ao Controle de Estoque</h2>
+
+    <p class="subtitulo">
+        Organize produtos e acompanhe as movimentações do mercado.
+    </p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="mensagem" role="status">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <nav class="menu" aria-label="Menu principal">
+
+        <a href="{% url 'inicio' %}">
+            Início
+        </a>
+
+        <a href="{% url 'consultar_estoque' %}">
+            Produtos
+        </a>
+
+        <a href="{% url 'movimentacao_nova' %}">
+            Movimentações
+        </a>
+
+        <a href="{% url 'consultar_estoque' %}">
+            Consultar estoque
+        </a>
+
+    </nav>
+
+    <section class="cards">
+
+        <div class="card">
+
+            <h3>📋 Cadastrar produto</h3>
+
+            <p>
+                Adicione novos produtos ao estoque.
+            </p>
+
+            <a href="{% url 'produto_novo' %}"
+               class="botao">
+                Cadastrar produto
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>📦 Registrar movimentação</h3>
+
+            <p>
+                Registre entradas e saídas de mercadorias.
+            </p>
+
+            <a href="{% url 'movimentacao_nova' %}"
+               class="botao">
+                Registrar movimentação
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🔎 Consultar estoque</h3>
+
+            <p>
+                Consulte quantidades e produtos disponíveis.
+            </p>
+
+            <a href="{% url 'consultar_estoque' %}"
+               class="botao">
+                Consultar estoque
+            </a>
+
+        </div>
+
+    </section>
+
+    <h2>Resumo do estoque</h2>
+
+    <section class="resumo">
+
+        <div class="numero">
+
+            <strong>Produtos cadastrados</strong>
+
+            <h2>{{ total_produtos }}</h2>
+
+        </div>
+
+        <div class="numero">
+
+            <strong>Movimentações</strong>
+
+            <h2>{{ total_movimentacoes }}</h2>
+
+        </div>
+
+        <div class="numero">
+
+            <strong>Estoque baixo</strong>
+
+            <h2>{{ estoque_baixo }}</h2>
+
+        </div>
+
+    </section>
+
+    {% if estoque_baixo > 0 %}
+
+        <div class="alerta" role="status">
+
+            <strong>⚠ Atenção!</strong>
+
+            Existem {{ estoque_baixo }} produtos
+            com estoque baixo. Verifique a necessidade
+            de reposição.
+
+        </div>
+
+    {% else %}
+
+        <div class="alerta" role="status">
+
+            <strong>✓ Estoque normal.</strong>
+
+            Nenhum produto com estoque baixo.
+
+        </div>
+
+    {% endif %}
+
+</main>
+
+<footer>
+
+    Mercado Progresso — Sistema de Controle de Estoque
+
+</footer>
+
+</body>
+</html>
