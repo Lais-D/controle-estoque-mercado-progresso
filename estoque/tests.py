@@ -112,3 +112,22 @@ class TestesControleEstoque(TestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, "Estoque baixo")
         self.assertEqual(resposta.context["estoque_baixo"], 1)
+
+    def test_paginas_protegidas_exigem_login(self):
+        self.client.logout()
+
+        rotas_protegidas = [
+            "inicio",
+            "produto_novo",
+            "movimentacao_nova",
+            "consultar_estoque",
+        ]
+
+        for nome_rota in rotas_protegidas:
+            with self.subTest(rota=nome_rota):
+                resposta = self.client.get(reverse(nome_rota))
+
+                self.assertEqual(resposta.status_code, 302)
+                self.assertTrue(
+                    resposta.url.startswith(reverse("login"))
+                )
