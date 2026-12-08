@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movimentação - Mercado Progresso</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f6f9;
+    color: #243447;
+}
+
+header {
+    background: #173b5e;
+    color: white;
+    padding: 22px 6%;
+}
+
+header h1 { margin: 0; font-size: 23px; }
+header p { margin: 5px 0 0; color: #dce8f2; }
+
+main {
+    max-width: 750px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+h2 { color: #173b5e; }
+
+.voltar {
+    display: inline-block;
+    color: #173b5e;
+    text-decoration: none;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+.card {
+    background: white;
+    padding: 28px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #00000012;
+}
+
+.campo {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input, select, textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px;
+    border: 1px solid #aab7c4;
+    border-radius: 7px;
+    font-size: 16px;
+    background: white;
+    color: #243447;
+}
+
+textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+input:focus, select:focus, textarea:focus,
+button:focus, a:focus {
+    outline: 3px solid #e19b27;
+    outline-offset: 3px;
+}
+
+.acoes {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+button {
+    min-height: 48px;
+    padding: 12px 22px;
+    background: #176b65;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.cancelar {
+    display: inline-flex;
+    align-items: center;
+    padding: 12px 22px;
+    background: #e7edf2;
+    color: #173b5e;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.erro {
+    color: #a32424;
+    background: #ffeded;
+    padding: 10px;
+    border-radius: 7px;
+    margin-top: 8px;
+}
+
+.aviso {
+    background: #edf4fa;
+    padding: 15px;
+    border-radius: 7px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+    color: #36556b;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #5d6d7e;
+}
+
+@media(max-width: 600px) {
+    .card { padding: 20px; }
+    .acoes { flex-direction: column; }
+    .acoes button, .cancelar {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>📦 Mercado Progresso</h1>
+    <p>Sistema de Controle de Estoque</p>
+</header>
+
+<main>
+
+    <a href="{% url 'inicio' %}" class="voltar">
+        ← Voltar ao menu
+    </a>
+
+    <h2>Registrar movimentação</h2>
+
+    <p>Registre entradas e saídas de mercadorias.</p>
+
+    <section class="card">
+
+        <h3>Dados da movimentação</h3>
+
+        <div class="aviso">
+            <strong>Orientação:</strong>
+            informe o produto, o tipo de operação
+            e a quantidade desejada.
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="erro" role="alert">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="campo">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.field.required %}*{% endif %}
+                    </label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                        <div class="erro" role="alert">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+            {% endfor %}
+
+            <div class="acoes">
+
+                <button type="submit">
+                    Salvar movimentação
+                </button>
+
+                <a href="{% url 'inicio' %}" class="cancelar">
+                    Cancelar
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer>
+    Mercado Progresso — Controle de Estoque
+</footer>
+
+</body>
+</html>
